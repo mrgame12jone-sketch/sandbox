@@ -1,0 +1,18 @@
+#### 2. Код для `manifest.json`:
+```json
+{
+  "name": "3D Physics Sandbox PWA",
+  "short_name": "3D Sandbox",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#11111b",
+  "theme_color": "#11111b",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3069/3069172.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
