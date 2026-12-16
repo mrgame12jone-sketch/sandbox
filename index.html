@@ -40,6 +40,11 @@ canvas{display:block;width:100%;height:100%}
 <div id="joy"><div id="knob"></div></div>
 <div id="acts"><div class="abtn" id="jmp">⬆️</div><div class="abtn" id="fire">🔥</div></div>
 <canvas id="c"></canvas>
-<script src="game.js"></script>
+<script>
+window.onerror = function(msg, url, line) {
+    alert('Ошибка в коде: ' + msg + ' (строка ' + line + ')');
+};
+</script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
