@@ -31,7 +31,7 @@ canvas{display:block;width:100%;height:100%}
 <script>
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 const c=document.getElementById('c'),x=c.getContext('2d');
-let W,H,yaw=.7,pit=.42,dist=24,tool='cam',ents=[],projs=[],parts=[],drag=0,lx=0,ly=0,pDist=0;
+let W,H,yaw=.7,pit=.45,dist=24,tool='cam',ents=[],projs=[],parts=[],drag=0,lx=0,ly=0,pDist=0;
 function rsz(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}
 onresize=rsz;rsz();
 document.querySelectorAll('.t').forEach(b=>b.onclick=()=>{
@@ -42,7 +42,7 @@ b.classList.add('act');tool=b.dataset.t;
 function prj(px,py,pz){
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
 const x1=px*cy-pz*sy,z1=px*sy+pz*cy,y1=py-2.5;
-const y2=y1*cp-z1*sp,z2=y1*sp+z1*cp+dist;
+const y2=y1*cp+z1*sp,z2=-y1*sp+z1*cp+dist;
 if(z2<1)return null;
 const f=Math.min(W,H)*.92/z2;
 return{x:W/2+x1*f,y:H/2-y2*f,z:z2};
@@ -65,7 +65,7 @@ return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
 }
 
 function add(px,py,pz,w,h,d,col,tp='blk',hp=60){
-ents.push({x:px,y:py,z:pz,w,h,d,vx:0,vy:0,vz:0,col,tp,hp,dx:(Math.random()-.5)*.07,dz:(Math.random()-.5)*.07,ang:Math.random()*6});
+ents.push({x:px,y:py,z:pz,w,h,d,vx:0,vy:0,vz:0,col,tp,hp,dx:(Math.random()-.5)*.07,dz:(Math.random()-.5)*.07});
 }
 
 function twr(cx=0,cz=0){
@@ -93,22 +93,19 @@ else if(e.hp<=0)ents.splice(i,1);
 }
 
 function fire(tx,tz,rk){
-const sx=Math.sin(yaw)*(dist-2),sy=Math.sin(pit)*dist+2,sz=Math.cos(yaw)*(dist-2);
+const sx=-Math.sin(yaw)*(dist-2),sy=Math.sin(pit)*dist+2.5,sz=-Math.cos(yaw)*(dist-2);
 const dx=tx-sx,dy=.5-sy,dz=tz-sz,l=Math.hypot(dx,dy,dz),sp=rk?.85:1.5;
 projs.push({x:sx,y:sy,z:sz,vx:dx/l*sp,vy:dy/l*sp,vz:dz/l*sp,rk,l:85});
 }
 
 c.addEventListener('touchstart',e=>{
-if(e.touches.length===2){
-pDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-}
+if(e.touches.length===2)pDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
 },{passive:false});
 
 c.addEventListener('touchmove',e=>{
 if(e.touches.length===2){
 const nd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-dist=Math.max(10,Math.min(45,dist-(nd-pDist)*.05));
-pDist=nd;
+dist=Math.max(10,Math.min(45,dist-(nd-pDist)*.05));pDist=nd;
 }
 },{passive:false});
 
@@ -138,8 +135,7 @@ if(p.some(v=>!v))return;
 const polys=[];
 for(const f of fs){
 const a=p[f[0]],b=p[f[1]],c1=p[f[2]],d1=p[f[3]];
-const cz=(a.z+b.z+c1.z+d1.z)/4;
-polys.push({pts:[a,b,c1,d1],z:cz,sh:f[4]});
+polys.push({pts:[a,b,c1,d1],z:(a.z+b.z+c1.z+d1.z)/4,sh:f[4]});
 }
 polys.sort((a,b)=>b.z-a.z);
 x.strokeStyle='rgba(17,17,27,0.65)';x.lineWidth=1.2;
