@@ -1,0 +1,21 @@
+const CACHE_NAME = '3d-sandbox-pwa-v3';
+const ASSETS = [
+    './',
+    './index.html',
+    './manifest.json',
+    'https://jsdelivr.net',
+    'https://jsdelivr.net',
+    'https://jsdelivr.net'
+];
+
+self.addEventListener('install', (e) => {
+    e.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    );
+});
+
+self.addEventListener('fetch', (e) => {
+    e.respondWith(
+        caches.match(e.request).then((response) => response || fetch(e.request))
+    );
+});
